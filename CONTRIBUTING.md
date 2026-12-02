@@ -146,7 +146,27 @@ Releases follow semantic versioning and are triggered by:
 
 ```shell
 pnpm run release
+
+# a pre-release, which needs a suffixed version
+VERSION=<version>-rc.1 pnpm run release
 ```
 
-> **NOTE**: On release, a version tag is issued and the changelog is updated. When
-> the tag is pushed to origin, CI publishes the package to npm automatically.
+> **NOTE**: On release, a version tag is issued and the changelog is updated. Pushing
+> the commit and its tag publishes nothing by itself. Publishing a GitHub release on the
+> tag starts the release workflow: a full release publishes the package to npm with
+> provenance, while a pre-release gets its packed tarball attached and publishes nothing
+> to npm.
+
+```shell
+# push the release commit and its tag; the tag is lightweight, so --follow-tags would leave it behind
+git push --atomic origin HEAD v<version>
+
+# full release: publishes to npm
+gh release create v<version> --verify-tag --title v<version> --notes ''
+
+# pre-release on a suffixed tag: attaches the tarball only
+gh release create v<version>-rc.1 --verify-tag --prerelease --title v<version>-rc.1 --notes ''
+```
+
+To rerun the publish of a release already published, for example after a partial npm
+publish, run `gh workflow run release.yaml -f tag=v<version>`.
