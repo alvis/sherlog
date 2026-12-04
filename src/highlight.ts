@@ -103,7 +103,7 @@ const keywords = new Set([
  */
 export function highlight(source: string, theme: HighlightTheme): string {
   // tokenize and transform each token to highlighted text
-  const highlighted = Array.from(jsTokens(source)).map(({ type, value }) => {
+  const highlighted = Array.from(jsTokens(source), ({ type, value }) => {
     // map js-tokens types to our theme keys
     switch (type) {
       case 'StringLiteral':
@@ -139,10 +139,8 @@ export function highlight(source: string, theme: HighlightTheme): string {
         // apply invalid theme color
         return theme.invalid(value);
 
-      case 'WhiteSpace':
-      case 'LineTerminatorSequence':
       default:
-        // preserve whitespace and unrecognized tokens as-is
+        // preserve whitespace, line terminators and unrecognized tokens as-is
         return value;
     }
   });

@@ -50,11 +50,9 @@ export async function createSourceResolver(
     return { identifier, source, line, column };
   };
 
-  if (!matches) {
-    return fallback;
-  }
-
-  return createSourceResolverWithSource(identifier, source);
+  return !matches
+    ? fallback
+    : createSourceResolverWithSource(identifier, source);
 }
 
 /**

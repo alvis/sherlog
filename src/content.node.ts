@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
  * @returns the decoded string
  */
 export function decodeBase64(base64: string): string {
-  return Buffer.from(base64, 'base64').toString('utf-8'); // use Buffer in node
+  return Buffer.from(base64, 'base64').toString('utf8'); // use Buffer in node
 }
 
 /**
