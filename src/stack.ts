@@ -111,9 +111,9 @@ export function assembleStack(stacks: StackBlock[]): string {
         return stack.entry
           ? `    at ${stack.entry} (${stack.location}:${stack.line}:${stack.column})`
           : `    at ${stack.location}:${stack.line}:${stack.column}`;
-      } else {
-        return `${stack.name}: ${stack.message}`;
       }
+
+      return `${stack.name}: ${stack.message}`;
     })
     .join('\n');
 }

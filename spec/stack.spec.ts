@@ -274,14 +274,14 @@ describe('fn:disassembleStack', () => {
 
   it('should disassemble a frame with a windows path containing parentheses', () => {
     const result = disassembleStack(
-      '    at new Repository (C:\\Program Files (x86)\\app\\repository.js:2:24)',
+      String.raw`    at new Repository (C:\Program Files (x86)\app\repository.js:2:24)`,
     );
 
     expect(result).toEqual([
       {
         type: 'location',
         entry: 'new Repository',
-        location: 'C:\\Program Files (x86)\\app\\repository.js',
+        location: String.raw`C:\Program Files (x86)\app\repository.js`,
         line: 2,
         column: 24,
       },

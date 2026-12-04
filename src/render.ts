@@ -137,16 +137,16 @@ function getErrorMeta(error: ErrorLike): JsonObject {
 
   if (meta) {
     return meta;
-  } else {
-    const {
-      name: _name,
-      message: _message,
-      stack: _stack,
-      ...properties
-    } = jsonify(error) as JsonObject;
-
-    return properties;
   }
+
+  const {
+    name: _name,
+    message: _message,
+    stack: _stack,
+    ...properties
+  } = jsonify(error) as JsonObject;
+
+  return properties;
 }
 
 /**
@@ -159,19 +159,19 @@ function getUniqueStack(error: Error): string {
 
   if (cause instanceof Error) {
     const errorStack = error.stack!.split('\n');
-    const causeStack = cause.stack!.split('\n');
+    const causeStack = new Set(cause.stack!.split('\n'));
 
     const commonStackStartAt = errorStack.findIndex((line) =>
-      causeStack.includes(line),
+      causeStack.has(line),
     );
 
     // keep the full stack when no frame is shared with the cause
     return commonStackStartAt === -1
       ? error.stack!
       : errorStack.slice(0, commonStackStartAt).join('\n');
-  } else {
-    return error.stack!;
   }
+
+  return error.stack!;
 }
 
 /**
@@ -201,7 +201,7 @@ function renderAssociations(
       : []),
   ];
 
-  return blocks.length
+  return blocks.length > 0
     ? `\n${' '.repeat(indent + PADDING)}` + blocks.join(' ')
     : null;
 }
@@ -229,9 +229,10 @@ function renderDescription(
     prefix: `\n${' '.repeat(indent + PADDING)}${chalk.white.underline('METADATA')}\n`,
     postfix: '\n',
   });
+  const rawCause = error[$cause] as unknown;
   const cause =
-    error[$cause] && !(error[$cause] instanceof Error)
-      ? renderMeta(jsonify(error[$cause]), {
+    rawCause && !(rawCause instanceof Error)
+      ? renderMeta(jsonify(rawCause), {
           indent,
           prefix: `\n${' '.repeat(indent + PADDING)}${chalk.white.underline('CAUSE')}\n`,
           postfix: '\n',
@@ -300,7 +301,7 @@ function renderMeta(
 ): string | null {
   const { indent, prefix, postfix } = options;
 
-  if (properties instanceof Object && Object.keys(properties).length) {
+  if (properties instanceof Object && Object.keys(properties).length > 0) {
     const representation =
       ' '.repeat(indent + PADDING) +
       stringify(properties, {
@@ -310,7 +311,9 @@ function renderMeta(
         .join('\n' + ' '.repeat(indent + PADDING));
 
     return `${prefix}${representation}${postfix}`;
-  } else if (
+  }
+
+  if (
     typeof properties === 'boolean' ||
     typeof properties === 'number' ||
     typeof properties === 'string'

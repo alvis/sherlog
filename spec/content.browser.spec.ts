@@ -34,12 +34,10 @@ describe('fn:fetchWebContent', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        Promise.resolve({
-          ok: true,
-          text: async () => Promise.resolve(expected),
-        }),
-      ),
+      vi.fn(async () => ({
+        ok: true,
+        text: async () => expected,
+      })),
     );
 
     const result = await fetchWebContent('http://example.com');
@@ -52,11 +50,9 @@ describe('fn:fetchWebContent', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        Promise.resolve({
-          ok: false,
-        }),
-      ),
+      vi.fn(async () => ({
+        ok: false,
+      })),
     );
 
     const result = await fetchWebContent('http://example.com');

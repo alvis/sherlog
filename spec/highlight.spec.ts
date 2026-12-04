@@ -37,7 +37,7 @@ describe('fn:highlight', () => {
     ['numbers', 'const pi = 3.14159; const hex = 0xFF;'],
     ['keywords', 'if (true) { return false; } else { throw new Error(); }'],
     ['TypeScript keywords', 'interface Foo { readonly bar: string; }'],
-    ['regular expressions', 'const pattern = /test\\d+/gi;'],
+    ['regular expressions', String.raw`const pattern = /test\d+/gi;`],
     ['single-line comments', '// This is a comment\nconst x = 1;'],
     [
       'multi-line comments',
@@ -62,8 +62,8 @@ describe('fn:highlight', () => {
     // expected output with ANSI color codes
     // cyan for 'const', gray for '=' and ';', green for string, blue for comment
     const expected =
-      '\x1b[36mconst\x1b[39m greeting \x1b[90m=\x1b[39m ' +
-      '\x1b[32m"Hello"\x1b[39m\x1b[90m;\x1b[39m \x1b[34m// say hello\x1b[39m';
+      '\u{1B}[36mconst\u{1B}[39m greeting \u{1B}[90m=\u{1B}[39m ' +
+      '\u{1B}[32m"Hello"\u{1B}[39m\u{1B}[90m;\u{1B}[39m \u{1B}[34m// say hello\u{1B}[39m';
 
     const result = highlight(source, colorTheme);
 
@@ -81,7 +81,7 @@ describe('fn:highlight', () => {
     // expected output with ANSI color codes
     // cyan for 'const', gray for '=', red for invalid backslash
     const expectedColor =
-      '\x1b[36mconst\x1b[39m x \x1b[90m=\x1b[39m \x1b[31m\\\x1b[39m';
+      '\u{1B}[36mconst\u{1B}[39m x \u{1B}[90m=\u{1B}[39m \u{1B}[31m\\\u{1B}[39m';
 
     const colorResult = highlight(source, colorTheme);
 

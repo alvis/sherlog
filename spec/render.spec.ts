@@ -34,8 +34,11 @@ class MockedError extends Error {
   constructor(stack: string) {
     super();
 
-    this.name = stack.split('\n')[0].split(':')[0];
-    this.message = stack.split('\n')[0].split(':')[1].trim();
+    const [header = ''] = stack.split('\n', 1);
+    const [name = '', message = ''] = header.split(':', 2);
+
+    this.name = name;
+    this.message = message.trim();
     this.stack = stack;
   }
 }
@@ -242,13 +245,12 @@ describe('fn:renderError', () => {
       )
     ).replace(ansi, '');
 
-    expect(rendered).toContain('[Xception] message1\n' + '    at');
-    expect(rendered).toContain('[Xception] message2\n' + '      at');
+    expect(rendered).toContain('[Xception] message1\n    at');
+    expect(rendered).toContain('[Xception] message2\n      at');
   });
 
   it('should keep the full parent stack when no frame is shared with the cause', async () => {
-    const cause = new Error('inner');
-    cause.stack = 'Error: inner\n    at deep (unrelated:1:0)';
+    const cause = new MockedError('Error: inner\n    at deep (unrelated:1:0)');
 
     const error = new Xception('outer', { cause });
     error.stack = 'Xception: outer\n    at entry1 (src1:1:0)';
@@ -256,11 +258,34 @@ describe('fn:renderError', () => {
     const rendered = (await renderError(error)).replace(ansi, '');
 
     // the parent must not lose its own frame just because it shares nothing with the cause
-    expect(rendered).toContain(
-      '[Xception] outer\n' + '    at entry1 (src1:1:0)',
+    expect(rendered).toContain('[Xception] outer\n    at entry1 (src1:1:0)');
+    expect(rendered).toContain('[Error] inner\n      at deep (unrelated:1:0)');
+  });
+
+  it('should drop the parent frames shared with the cause', async () => {
+    const cause = new MockedError(
+      'Error: inner\n' +
+        '    at deep (unrelated:1:0)\n' +
+        '    at shared (src2:2:0)',
     );
-    expect(rendered).toContain(
-      '[Error] inner\n' + '      at deep (unrelated:1:0)',
+
+    const error = new Xception('outer', { cause });
+    error.stack =
+      'Xception: outer\n' +
+      '    at entry1 (src1:1:0)\n' +
+      '    at shared (src2:2:0)';
+
+    const rendered = (await renderError(error)).replace(ansi, '');
+
+    // the shared frame is rendered once, under the cause, rather than under both errors
+    expect(rendered).toEqual(
+      '[Xception] outer\n' +
+        '    at entry1 (src1:1:0)\n' +
+        '    ... further lines matching cause stack trace below ...\n' +
+        '\n' +
+        '[Error] inner\n' +
+        '      at deep (unrelated:1:0)\n' +
+        '      at shared (src2:2:0)',
     );
   });
 
@@ -274,6 +299,6 @@ describe('fn:renderError', () => {
     ).replace(ansi, '');
 
     expect(rendered).toContain('[Xception] message\n');
-    expect(rendered).toContain('CAUSE\n' + '    something went wrong');
+    expect(rendered).toContain('CAUSE\n    something went wrong');
   });
 });
