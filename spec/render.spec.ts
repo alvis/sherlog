@@ -262,6 +262,33 @@ describe('fn:renderError', () => {
     expect(rendered).toContain('[Error] inner\n      at deep (unrelated:1:0)');
   });
 
+  it('should drop the parent frames shared with the cause', async () => {
+    const cause = new MockedError(
+      'Error: inner\n' +
+        '    at deep (unrelated:1:0)\n' +
+        '    at shared (src2:2:0)',
+    );
+
+    const error = new Xception('outer', { cause });
+    error.stack =
+      'Xception: outer\n' +
+      '    at entry1 (src1:1:0)\n' +
+      '    at shared (src2:2:0)';
+
+    const rendered = (await renderError(error)).replace(ansi, '');
+
+    // the shared frame is rendered once, under the cause, rather than under both errors
+    expect(rendered).toEqual(
+      '[Xception] outer\n' +
+        '    at entry1 (src1:1:0)\n' +
+        '    ... further lines matching cause stack trace below ...\n' +
+        '\n' +
+        '[Error] inner\n' +
+        '      at deep (unrelated:1:0)\n' +
+        '      at shared (src2:2:0)',
+    );
+  });
+
   it('should render a non-error cause', async () => {
     const rendered = (
       await renderError(
