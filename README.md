@@ -5,7 +5,7 @@
 # sherlog
 
 [![npm](https://img.shields.io/npm/dm/sherlog?style=flat-square)](https://www.npmjs.com/package/sherlog)
-[![build](https://img.shields.io/github/actions/workflow/status/alvis/sherlog/main.yaml?style=flat-square)](https://github.com/alvis/sherlog/actions)
+[![build](https://img.shields.io/github/actions/workflow/status/alvis/sherlog/quality.yaml?branch=main&style=flat-square)](https://github.com/alvis/sherlog/actions/workflows/quality.yaml)
 [![dependencies](https://img.shields.io/librariesio/release/npm/sherlog?style=flat-square)](https://libraries.io/npm/sherlog)
 [![license](https://img.shields.io/github/license/alvis/sherlog.svg?style=flat-square)](https://github.com/alvis/sherlog/blob/main/LICENSE)
 
@@ -376,14 +376,14 @@ type HighlightTheme = Record<
 
 ## 🌐 Compatibility & Size
 
-| Requirement       | Value                                                                                                                                                                                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Node.js**       | >= 22                                                                                                                                                                                                                                                                                                  |
-| **TypeScript**    | 5.x+                                                                                                                                                                                                                                                                                                   |
-| **Module format** | ESM only                                                                                                                                                                                                                                                                                               |
-| **Browsers**      | Modern browsers                                                                                                                                                                                                                                                                                        |
-| **Dependencies**  | [`chalk`](https://github.com/chalk/chalk), [`js-tokens`](https://github.com/nicolo-ribaudo/js-tokens), [`yaml`](https://github.com/eemeli/yaml), [`@jridgewell/trace-mapping`](https://github.com/nicolo-ribaudo/trace-mapping), [`xception`](https://github.com/alvis/xception)                          |
-| **Peer deps**     | [`xception`](https://github.com/alvis/xception) >= 9.0.0                                                                                                                                                                                                                                               |
+| Requirement       | Value                                                                                                                                                                                                                                                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Node.js**       | >= 22                                                                                                                                                                                                                                                                            |
+| **TypeScript**    | 5.x+                                                                                                                                                                                                                                                                             |
+| **Module format** | ESM only                                                                                                                                                                                                                                                                         |
+| **Browsers**      | Modern browsers                                                                                                                                                                                                                                                                  |
+| **Dependencies**  | [`chalk`](https://github.com/chalk/chalk), [`js-tokens`](https://github.com/nicolo-ribaudo/js-tokens), [`yaml`](https://github.com/eemeli/yaml), [`@jridgewell/trace-mapping`](https://github.com/nicolo-ribaudo/trace-mapping), [`xception`](https://github.com/alvis/xception) |
+| **Peer deps**     | [`xception`](https://github.com/alvis/xception) >= 9.0.0                                                                                                                                                                                                                         |
 
 **Browser vs Node.js differences:** In browser environments, local file reading is unavailable — `createSourceResolver` can only resolve web URLs and inline source maps. Node.js environments support both local file reading and web URL resolution.
 
